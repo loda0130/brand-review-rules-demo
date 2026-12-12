@@ -38,7 +38,7 @@
   const categories=[...new Set(paths.flatMap(path=>path.split('/').map((_,i,a)=>a.slice(0,i+1).join('/'))))];
 
   const label=key=>key.split('/').length+'级 · '+key.replaceAll('/',' › ');
-  const options=key=>categories.map(c=>`<option value="${c}" ${key===c?'selected':''}>${label(c)}</option>`).join('');
+  const options=key=>pickerPaths.map(c=>`<option value="${c}" ${key===c?'selected':''}>${label(c)}</option>`).join('');
   const origin=(source,key)=>!source?'未配置 · 默认通过':source===key?'本级配置':'继承 '+label(source);
   const short=key=>key.split('/').at(-1);
   const tags=keys=>keys.map(k=>`<span class="cat-tag" title="${label(k)}">${short(k)}</span>`).join('');
@@ -251,30 +251,112 @@
     };
     if(!dialog.open) dialog.showModal();
   }
+  // Demo 类目编号，仅用于选择器。保存仍使用类目完整路径。
+  const sampleIds=new Map([
+    ['服饰箱包/鞋子','6138'],['珠宝配饰/首饰','6142'],['服饰箱包/箱包','6144'],
+    ['运动户外','6131'],['家居','6130'],['服饰箱包/装扮配件','8813'],
+    ['假发','6147'],['家装建材','6129']
+  ]);
+  const pickerPaths=[...new Set([...categories,...sampleIds.keys()])];
+  const catIds=new Map(pickerPaths.map((key,i)=>[key,sampleIds.get(key)||String(9001+i)]));
+  const byId=new Map([...catIds].map(([key,id])=>[id,key]));
+  function parseCategoryIds(value){
+    const ids=[...new Set(value.split(/[\s,，、;；]+/).filter(Boolean))];
+    return {valid:ids.filter(id=>byId.has(id)),invalid:ids.filter(id=>!byId.has(id))};
+  }
+  function bindPicker(card){
+    const get=selector=>card.querySelector(selector);
+    const boxes=[...card.querySelectorAll('.cat-picks input')];
+    const input=get('.cat-batch textarea');
+    const error=get('.cat-warning');
+    const tabs=[...card.querySelectorAll('.cat-tabs button')];
+    const search=get('input[type=search]');
+    function sync(fromText=false){
+      const keys=boxes.filter(b=>b.checked).map(b=>b.value);
+      get('.cat-summary').innerHTML=tags(keys)||'请选择（可多选）';
+      get('.cat-count').textContent='已选类目（'+keys.length+'）';
+      get('.cat-picked').innerHTML=keys.map(key=>`<button type="button" class="cat-tag" title="${label(key)}" data-cat="${catIds.get(key)}" aria-label="移除${short(key)}">${short(key)} (${catIds.get(key)})　×</button>`).join('')||'<span class="brand-note">暂未选择类目</span>';
+      const invalid=parseCategoryIds(input.value).invalid;
+      if(!fromText) input.value=[...keys.map(k=>catIds.get(k)),...invalid].join(',');
+      error.textContent=invalid.length?'无法识别的类目 ID：'+invalid.join('、'):'';
+      get('.cat-clear').disabled=!keys.length&&!invalid.length;
+    }
+    function mode(batch){
+      get('.cat-batch').hidden=!batch;
+      get('.cat-manual').hidden=batch;
+      tabs.forEach((tab,i)=>tab.setAttribute('aria-pressed',String(i===0?batch:!batch)));
+    }
+    tabs[0].onclick=()=>mode(true);
+    tabs[1].onclick=()=>mode(false);
+    input.oninput=()=>{
+      const ids=new Set(parseCategoryIds(input.value).valid);
+      boxes.forEach(b=>b.checked=ids.has(catIds.get(b.value)));
+      sync(true);
+    };
+    input.onblur=()=>{
+      const {valid,invalid}=parseCategoryIds(input.value);
+      input.value=[...valid,...invalid].join(',');
+    };
+    get('.cat-picks').onchange=()=>sync();
+    get('.cat-picked').onclick=e=>{
+      const id=e.target.closest('button')?.dataset.cat;
+      if(!id)return;
+      boxes.find(b=>b.value===byId.get(id)).checked=false;
+      sync();
+    };
+    get('.cat-clear').onclick=()=>{input.value='';input.oninput();};
+    search.oninput=()=>{
+      boxes.forEach(b=>b.parentElement.hidden=!b.parentElement.textContent.includes(search.value.trim()));
+      get('.cat-empty').hidden=boxes.some(b=>!b.parentElement.hidden);
+    };
+    search.onkeydown=e=>{if(e.key==='Enter')e.preventDefault();};
+    get('details').ontoggle=()=>get('.pick-link').textContent=get('details').open?'收起类目':'选择类目';
+    mode(false);
+    sync();
+  }
   function ruleCard({keys=[],limits=[null,null,null],active=true}={}){
     const card=document.createElement('section');
     card.className='rule-card';
     card.innerHTML=`<div class="actions"><strong></strong><div class="state-tools"><label>规则状态 <select class="rule-status"><option value="yes">生效</option><option value="no" ${active?'':'selected'}>失效</option></select></label>
       ${keys.length?'':'<button type="button" class="button button-text">取消新增</button>'}</div></div>
-      <details ${keys.length?'':'open'}><summary>适用类目　<span></span>　<span class="pick-link">选择类目</span></summary>
-        <div class="field"><input type="search" placeholder="搜索类目名称或路径"></div>
-        <div class="cat-picks">${categories.map(c=>`<label style="padding-left:${8+14*(c.split('/').length-1)}px"><input type="checkbox" value="${c}" ${keys.includes(c)?'checked':''}>${label(c)}</label>`).join('')}</div>
+      <details class="cat-select" ${keys.length?'':'open'}>
+        <summary>适用类目<span class="cat-summary"></span><span class="pick-link">${keys.length?'选择类目':'收起类目'}</span></summary>
+        <div class="cat-columns">
+          <div class="cat-side">
+            <div class="cat-tabs"><button type="button">批量</button><button type="button">手动</button></div>
+            <div class="cat-manual">
+              <div class="field"><input type="search" placeholder="搜索类目 ID、名称或路径"></div>
+              <div class="cat-picks">${pickerPaths.map(c=>`<label style="padding-left:${8+12*(c.split('/').length-1)}px"><input type="checkbox" value="${c}" ${keys.includes(c)?'checked':''}>${label(c)} (${catIds.get(c)})</label>`).join('')}
+                <p class="brand-note cat-empty" hidden>未找到匹配类目</p>
+              </div>
+            </div>
+            <div class="cat-batch"><label class="field">批量输入类目 ID<textarea rows="6" placeholder="例如 6138,6142,6144"></textarea></label>
+              <p class="brand-note">逗号、空格或换行分隔。输入框内容即本组全部选择，重复 ID 自动去重。</p>
+            </div>
+          </div>
+          <div class="cat-side"><div class="cat-head"><span class="cat-count"></span><button type="button" class="button button-text cat-clear">清空</button></div>
+            <div class="cat-picked"></div>
+          </div>
+        </div>
+        <p class="cat-warning feedback-error" role="alert"></p>
       </details>
       <div class="limit-grid">${dimensions.map((d,i)=>`<div class="actions"><label><input type="checkbox" ${limits[i]===null?'':'checked'}>${d}相似度</label> ≤
         <label class="field"><input aria-label="${d}阈值" inputmode="decimal" placeholder="0～1" value="${limits[i]??''}" ${limits[i]===null?'disabled':''}></label></div>`).join('')}</div>`;
-    const sync=()=>card.querySelector('summary span').innerHTML=tags(chosen(card))||'请选择（可多选）';
-    card.querySelector('.cat-picks').onchange=sync;
-    card.querySelector('input[type=search]').oninput=e=>{
-      card.querySelectorAll('.cat-picks label').forEach(l=>l.hidden=!l.textContent.includes(e.target.value.trim()));
-    };
+    bindPicker(card);
     card.querySelectorAll('.limit-grid input[type=checkbox]').forEach(box=>{
       box.onchange=()=>box.closest('.actions').querySelector('.field input').disabled=!box.checked;
     });
     if(!keys.length)card.querySelector('button').onclick=()=>{card.remove();renumber();};
-    sync();
     return card;
   }
   function chosen(card){
+    const invalid=card.querySelector('.cat-warning').textContent;
+    if(invalid){
+      card.querySelector('details').open=true;
+      card.querySelector('.cat-tabs button').click();
+      card.querySelector('.cat-batch textarea').focus();
+      throw Error('请修正无法识别的类目 ID');
+    }
     return Array.from(card.querySelectorAll('.cat-picks input:checked'),el=>el.value);
   }
   function renumber(){
