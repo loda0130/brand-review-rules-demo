@@ -1,0 +1,78 @@
+.rule-builder {
+  width: min(940px, calc(100vw - 28px));
+  max-height: 92vh;
+  overflow: hidden;
+}
+.rule-builder form {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(92vh - 2px);
+}
+.rule-builder .dialog-heading,
+.rule-builder .dialog-actions,
+.rb-head, .rb-foot, .rb-check, .rb-types {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.rule-builder .dialog-heading { justify-content: space-between; }
+.rule-builder .rb-close { color: var(--color-muted); font-size: 22px; line-height: 1; }
+.rule-builder .feedback { flex: 1; }
+.rb-content { overflow: auto; padding: 16px 20px; }
+.rb-meta {
+  display: grid;
+  grid-template-columns: minmax(160px, 1fr) 158px 165px 106px;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+.rb-tips { color: var(--color-muted); font-size: var(--font-table); margin: 4px 0 10px; }
+.rb-tree { overflow-x: auto; margin-bottom: 16px; }
+.rb-group {
+  min-width: 580px;
+  background: var(--color-soft);
+  border: 1px solid var(--color-line);
+  border-left: 3px solid var(--color-primary);
+  padding: 10px 12px;
+  border-radius: var(--radius-control);
+}
+.rb-child > .rb-group { margin-left: 4px; background: var(--color-surface); }
+.rb-head { margin-bottom: 10px; }
+.rb-head .button-delete { margin-left: auto; }
+.rb-foot { margin-top: 10px; gap: 20px; }
+.rb-check { gap: 5px; cursor: pointer; white-space: nowrap; }
+.rb-check input { margin: 0; accent-color: var(--color-primary); }
+.rb-types { flex-wrap: wrap; gap: 8px 14px; }
+.rb-row {
+  display: grid;
+  grid-template-columns: 134px 116px minmax(0, 1fr) 36px;
+  align-items: center;
+  gap: 10px;
+}
+.rb-child + .rb-child::before {
+  content: attr(data-join);
+  display: block;
+  width: max-content;
+  margin: 6px 0;
+  padding: 1px 6px;
+  font-size: var(--font-small);
+  font-weight: var(--weight-emphasis);
+  border-radius: var(--radius-tag);
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+.rb-preview {
+  padding: 10px 12px;
+  margin-top: 8px;
+  background: var(--color-primary-soft);
+  border-radius: var(--radius-control);
+  overflow-wrap: anywhere;
+  line-height: 1.8;
+}
+@media (max-width: 720px) {
+  .rb-meta { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rb-content { padding: 12px; }
+  .rb-group { min-width: 290px; padding: 8px; }
+  .rb-head { flex-wrap: wrap; }
+  .rb-row { grid-template-columns: 1fr 1fr 36px; gap: 6px; }
+  .rb-row > :nth-child(3) { grid-row: 2; grid-column: 1 / -1; }
+}

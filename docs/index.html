@@ -3,156 +3,79 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>电商管理后台</title>
+  <title>品牌专审配置 · 电商管理后台</title>
   <link rel="stylesheet" href="./styles.css">
   <link rel="stylesheet" href="./ui/meeting-notes.css">
   <link rel="stylesheet" href="./ui/prd-dialog.css">
-  <script src="./app.js" defer></script>
-  <script src="./ui/meeting-notes-file.js" defer></script>
-  <script src="./ui/meeting-notes.js" defer></script>
-  <script src="./ui/prd-dialog.js" defer></script>
+  <link rel="stylesheet" href="./review.css">
+  <link rel="stylesheet" href="./builder.css">
+  <link rel="stylesheet" href="./brands.css">
+  <script defer src="./ui/meeting-notes-file.js"></script>
+  <script defer src="./ui/meeting-notes.js"></script>
+  <script defer src="./ui/prd-dialog.js"></script>
+  <script defer src="./rules.js"></script>
+  <script defer src="./builder.js"></script>
+  <script defer src="./brand-sheet.js"></script>
+  <script defer src="./brands.js"></script>
+  <script defer src="./review.js"></script>
 </head>
 <body>
   <header class="masthead">
     <div class="container masthead-content">
       <span class="workspace-name">电商管理后台</span>
       <nav class="top-nav" aria-label="顶部导航">
-        <a href="#workspace" aria-current="page">工作台</a>
+        <a href="#shops" aria-current="page">商品监管</a>
         <a href="./components.html">组件库</a>
-        <span data-prd></span>
-        <span data-meeting-notes></span>
+        <span data-prd></span><span data-meeting-notes></span>
       </nav>
     </div>
   </header>
-
-  <div class="container workspace">
-    <main id="workspace" tabindex="-1">
-      <div class="page-context">
-        <nav class="breadcrumb" aria-label="面包屑">
-          <ol>
-            <li>电商管理后台</li>
-            <li aria-current="page">工作台</li>
-          </ol>
-        </nav>
-        <nav class="section-nav" aria-label="工作台导航">
-          <a href="#filters">筛选记录</a>
-          <a href="#records">记录列表</a>
-        </nav>
-      </div>
-      <div class="page-heading">
-        <h1>管理工作台</h1>
-        <div class="actions">
-          <button id="add-record" class="button button-primary" type="button">新增记录</button>
-        </div>
-      </div>
-
-      <form id="filters" class="panel filters" aria-label="筛选记录">
-        <div class="filter-grid">
-          <label class="field" for="record-search">
-            记录名称
-            <input id="record-search" type="search" placeholder="输入记录名称">
-          </label>
-          <label class="field" for="status-filter">
-            状态
-            <select id="status-filter">
-              <option value="">全部状态</option>
-            </select>
-          </label>
-        </div>
-        <div class="filter-actions">
-          <button class="button button-secondary" type="reset">清除筛选</button>
-        </div>
-      </form>
-
-      <section id="records" class="panel" aria-labelledby="records-heading">
-        <div class="panel-header">
-          <div class="section-title">
-            <h2 id="records-heading">记录列表</h2>
-            <span id="record-count" class="count" aria-live="polite"></span>
+  <main class="container workspace">
+    <div class="page-context">
+      <nav class="breadcrumb" aria-label="面包屑"><ol><li>商品监管</li><li>审核管理</li><li>品牌专审配置</li></ol></nav>
+      <small>演示数据 · 刷新后恢复初始配置</small>
+    </div>
+    <div class="page-heading"><h1>品牌专审配置</h1></div>
+    <nav id="switcher" aria-label="配置模块">
+      <a href="#shops">店铺规则</a><a href="#brands">品牌阈值</a>
+    </nav>
+    <section id="shops">
+      <form class="panel" id="trial">
+        <div class="panel-header"><h2>店铺试算</h2>
+          <div class="tools">填入示例
+            <button type="button" class="button button-text" data-case="0">进入专审</button>
+            <button type="button" class="button button-text" data-case="1">优先排除</button>
+            <button type="button" class="button button-text" data-case="2">未命中</button>
           </div>
         </div>
-
-        <div class="table-scroll" role="region" aria-label="记录列表数据" tabindex="0">
-          <table aria-labelledby="records-heading">
-            <thead>
-              <tr>
-                <th scope="col" class="name-column">记录名称</th>
-                <th scope="col">说明</th>
-                <th scope="col" class="status-column">状态</th>
-                <th scope="col" class="action-cell">操作</th>
-              </tr>
-            </thead>
-            <tbody id="record-rows"></tbody>
-          </table>
+        <div class="trial-grid">
+          <label class="field">店铺类型<select id="type" required><option value="">请选择</option><option>集运</option><option>自发货</option><option>海外仓</option></select></label>
+          <label class="field">店铺标签 ID<input id="tag" placeholder="全部标签，逗号分隔，无则留空" autocomplete="off"></label>
+          <label class="field">店铺分组 ID<input id="group" placeholder="全部分组，逗号分隔，无则留空" autocomplete="off"></label>
+          <div class="tools"><button class="button button-primary">开始试算</button><button type="reset" class="button">重置</button></div>
         </div>
-
-        <div class="panel-footer">
-          <p id="feedback" class="feedback" role="status"></p>
-          <nav class="pagination" aria-label="记录分页">
-            <button id="previous-page" class="button button-secondary" type="button">上一页</button>
-            <span id="page-position" aria-live="polite"></span>
-            <button id="next-page" class="button button-secondary" type="button">下一页</button>
-          </nav>
+        <div role="status" id="result" hidden></div>
+      </form>
+      <section class="panel">
+        <div class="panel-header"><div class="tools"><h2>店铺规则</h2><small id="count"></small></div>
+          <div class="tools"><label class="field"><input id="query" aria-label="搜索规则" placeholder="搜索规则名称或 ID"></label>
+          <button class="button button-primary" id="add">＋ 新增规则</button></div>
+        </div>
+        <div class="table-scroll" tabindex="0">
+          <table><colgroup><col style="width:82px"><col style="width:18%"><col><col style="width:112px"><col style="width:80px"><col style="width:158px"></colgroup>
+          <thead><tr><th class="numeric">优先级 ↑</th><th>规则名称</th><th>命中条件</th><th>执行动作</th><th>状态</th><th>操作</th></tr></thead>
+          <tbody id="rows"></tbody></table>
+        </div>
+        <div class="panel-footer"><span>数字越小越优先，首条命中的启用规则生效。未命中则不进入品牌专审，原审核流程照常执行。</span>
+          <div id="pager" class="pagination"></div>
         </div>
       </section>
-    </main>
-  </div>
-
-  <template id="record-row">
-    <tr>
-      <td><span class="record-name"></span><span class="record-id"></span></td>
-      <td class="record-description"></td>
-      <td><span class="badge"></span></td>
-      <td class="action-cell">
-        <div class="actions">
-          <button class="button button-edit" type="button" data-action="edit">编辑</button>
-          <button class="button button-delete" type="button" data-action="delete">删除</button>
-        </div>
-      </td>
-    </tr>
-  </template>
-
-  <dialog id="edit-dialog" aria-labelledby="edit-heading">
-    <form id="edit-form">
-      <div class="dialog-heading">
-        <h2 id="edit-heading">编辑记录</h2>
-      </div>
-      <div class="form-fields">
-        <label class="field" for="edit-name">
-          记录名称
-          <input id="edit-name" name="name" required maxlength="60" autofocus>
-        </label>
-        <label class="field" for="edit-status">
-          状态
-          <select id="edit-status" name="status" required></select>
-        </label>
-        <label class="field field-wide" for="edit-description">
-          说明
-          <textarea id="edit-description" name="description" rows="3" maxlength="120"></textarea>
-        </label>
-        <p id="form-error" class="field-wide feedback feedback-error" role="alert"></p>
-      </div>
-      <div class="dialog-actions">
-        <button id="cancel-edit" class="button button-secondary" type="button">取消</button>
-        <button class="button button-primary" type="submit">保存</button>
-      </div>
-    </form>
-  </dialog>
-
-  <dialog id="confirm-dialog" aria-labelledby="confirm-heading" aria-describedby="confirm-message confirm-warning">
-    <form method="dialog">
-      <div class="dialog-heading">
-        <h2 id="confirm-heading">删除记录</h2>
-      </div>
-      <div class="confirm-body">
-        <p id="confirm-message"></p>
-        <p id="confirm-warning" class="feedback feedback-warning">删除后，本次会话中无法恢复。</p>
-      </div>
-      <div class="dialog-actions">
-        <button class="button button-secondary" type="submit" value="cancel" autofocus>取消</button>
-        <button id="confirm-delete" class="button button-danger" type="button">确认删除</button>
-      </div>
-    </form>
-  </dialog>
-</body>
-</html>
+    </section>
+    <section id="brands" hidden></section>
+  </main>
+  <dialog id="remove" aria-labelledby="rm-title"><form method="dialog">
+    <div class="dialog-heading"><h2 id="rm-title">删除店铺规则</h2></div>
+    <div class="confirm-body"></div><div class="dialog-actions"><button class="button" value="cancel" autofocus>取消</button>
+    <button class="button button-danger" value="yes">确认删除</button></div>
+  </form></dialog>
+</body></html>

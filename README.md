@@ -1,3 +1,13 @@
+# 品牌专审配置 Demo
+
+供商品监管人员配置店铺范围与品牌相似度阈值。双击启动Demo.bat 或启动Demo.command，也可执行 node serve.mjs。店铺试算提供三组样例，品牌页可逐行试算。业务数据刷新重置，说明PRD和会议纪要由本地服务读写。运行 node tests/rules.cjs 验证规则。
+
+[业务说明](specs/PRD.md) · [验收记录](specs/TASK.md)
+
+---
+
+以下为母模板使用说明，其中工作台示例已由本项目替换。
+
 # 产品 Demo 母模板
 
 用于产品需求评审的静态网页模板，母模板版本见 [TEMPLATE_VERSION](TEMPLATE_VERSION)。[管理工作台](docs/index.html) 提供可直接改造的起始页，[组件库](docs/components.html) 用于查阅和操作标准组件。示例记录均为虚构数据，当前页面中的修改会在刷新后恢复。
