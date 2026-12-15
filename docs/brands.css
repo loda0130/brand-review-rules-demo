@@ -100,3 +100,6 @@
 #brands .cat-warning {overflow-wrap:anywhere;max-height:70px;overflow:auto}
 #brands .cat-select [hidden] {display:none}
 @media(max-width:620px){#brands .cat-columns {grid-template-columns:minmax(0,1fr)}}
+
+main .page-context small {color:var(--color-muted);font-size:12px}
+@media(max-width:600px){.masthead{height:auto}.masthead-content{padding:10px;flex-wrap:wrap}}

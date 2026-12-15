@@ -3,28 +3,24 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>品牌专审配置 · 电商管理后台</title>
+  <title>品牌阈值配置 · 电商管理后台</title>
   <link rel="stylesheet" href="./styles.css">
   <link rel="stylesheet" href="./ui/meeting-notes.css">
   <link rel="stylesheet" href="./ui/prd-dialog.css">
-  <link rel="stylesheet" href="./review.css">
-  <link rel="stylesheet" href="./builder.css">
   <link rel="stylesheet" href="./brands.css">
   <script defer src="./ui/meeting-notes-file.js"></script>
   <script defer src="./ui/meeting-notes.js"></script>
   <script defer src="./ui/prd-dialog.js"></script>
   <script defer src="./rules.js"></script>
-  <script defer src="./builder.js"></script>
   <script defer src="./brand-sheet.js"></script>
   <script defer src="./brands.js"></script>
-  <script defer src="./review.js"></script>
 </head>
 <body>
   <header class="masthead">
     <div class="container masthead-content">
       <span class="workspace-name">电商管理后台</span>
       <nav class="top-nav" aria-label="顶部导航">
-        <a href="#shops" aria-current="page">商品监管</a>
+        <a href="#brands" aria-current="page">商品监管</a>
         <a href="./components.html">组件库</a>
         <span data-prd></span><span data-meeting-notes></span>
       </nav>
@@ -32,50 +28,11 @@
   </header>
   <main class="container workspace">
     <div class="page-context">
-      <nav class="breadcrumb" aria-label="面包屑"><ol><li>商品监管</li><li>审核管理</li><li>品牌专审配置</li></ol></nav>
+      <nav class="breadcrumb" aria-label="面包屑"><ol><li>商品监管</li><li>审核管理</li><li>品牌阈值配置</li></ol></nav>
       <small>演示数据 · 刷新后恢复初始配置</small>
     </div>
-    <div class="page-heading"><h1>品牌专审配置</h1></div>
-    <nav id="switcher" aria-label="配置模块">
-      <a href="#shops">店铺规则</a><a href="#brands">品牌阈值</a>
-    </nav>
-    <section id="shops">
-      <form class="panel" id="trial">
-        <div class="panel-header"><h2>店铺试算</h2>
-          <div class="tools">填入示例
-            <button type="button" class="button button-text" data-case="0">进入专审</button>
-            <button type="button" class="button button-text" data-case="1">优先排除</button>
-            <button type="button" class="button button-text" data-case="2">未命中</button>
-          </div>
-        </div>
-        <div class="trial-grid">
-          <label class="field">店铺类型<select id="type" required><option value="">请选择</option><option>集运</option><option>自发货</option><option>海外仓</option></select></label>
-          <label class="field">店铺标签 ID<input id="tag" placeholder="全部标签，逗号分隔，无则留空" autocomplete="off"></label>
-          <label class="field">店铺分组 ID<input id="group" placeholder="全部分组，逗号分隔，无则留空" autocomplete="off"></label>
-          <div class="tools"><button class="button button-primary">开始试算</button><button type="reset" class="button">重置</button></div>
-        </div>
-        <div role="status" id="result" hidden></div>
-      </form>
-      <section class="panel">
-        <div class="panel-header"><div class="tools"><h2>店铺规则</h2><small id="count"></small></div>
-          <div class="tools"><label class="field"><input id="query" aria-label="搜索规则" placeholder="搜索规则名称或 ID"></label>
-          <button class="button button-primary" id="add">＋ 新增规则</button></div>
-        </div>
-        <div class="table-scroll" tabindex="0">
-          <table><colgroup><col style="width:82px"><col style="width:18%"><col><col style="width:112px"><col style="width:80px"><col style="width:158px"></colgroup>
-          <thead><tr><th class="numeric">优先级 ↑</th><th>规则名称</th><th>命中条件</th><th>执行动作</th><th>状态</th><th>操作</th></tr></thead>
-          <tbody id="rows"></tbody></table>
-        </div>
-        <div class="panel-footer"><span>数字越小越优先，首条命中的启用规则生效。未命中则不进入品牌专审，原审核流程照常执行。</span>
-          <div id="pager" class="pagination"></div>
-        </div>
-      </section>
-    </section>
-    <section id="brands" hidden></section>
+    <div class="page-heading"><h1>品牌阈值配置</h1></div>
+    <section id="brands" aria-label="品牌阈值"></section>
   </main>
-  <dialog id="remove" aria-labelledby="rm-title"><form method="dialog">
-    <div class="dialog-heading"><h2 id="rm-title">删除店铺规则</h2></div>
-    <div class="confirm-body"></div><div class="dialog-actions"><button class="button" value="cancel" autofocus>取消</button>
-    <button class="button button-danger" value="yes">确认删除</button></div>
-  </form></dialog>
-</body></html>
+</body>
+</html>

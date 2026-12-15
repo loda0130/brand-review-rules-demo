@@ -1,6 +1,6 @@
 # 品牌专审配置 Demo
 
-供商品监管人员配置店铺范围与品牌相似度阈值。双击启动Demo.bat 或启动Demo.command，也可执行 node serve.mjs。店铺试算提供三组样例，品牌页可逐行试算。业务数据刷新重置，说明PRD和会议纪要由本地服务读写。运行 node tests/rules.cjs 验证规则。
+供商品监管人员按品牌及类目配置相似度阈值。双击启动Demo.bat 或启动Demo.command，也可执行 node serve.mjs。首页可逐品牌选择类目试算。业务数据刷新重置，说明PRD和会议纪要由本地服务读写。运行 node tests/rules.cjs 验证规则。
 
 [业务说明](specs/PRD.md) · [验收记录](specs/TASK.md)
 
