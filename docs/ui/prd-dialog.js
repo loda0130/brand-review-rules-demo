@@ -51,6 +51,79 @@
   const specification = dialog.querySelector(".prd-document");
   const message = dialog.querySelector(".prd-message");
 
+  const viewer = document.createElement("dialog");
+  viewer.className = "prd-viewer";
+  viewer.setAttribute("aria-label", "查看需求图片");
+  viewer.innerHTML = `
+    <div class="prd-tools">
+      <button type="button" class="button button-secondary" aria-label="缩小" data-scale="0.8">−</button>
+      <output></output>
+      <button type="button" class="button button-secondary" aria-label="放大" data-scale="1.25">＋</button>
+      <button type="button" class="button button-secondary" data-scale="actual">原图</button>
+      <button type="button" class="button button-secondary" data-scale="fit">适应窗口</button>
+      <button type="button" class="button button-text" autofocus>关闭</button>
+    </div>
+    <div class="prd-canvas" tabindex="0" aria-label="滚轮缩放，拖动或使用方向键查看">
+      <img draggable="false" referrerpolicy="no-referrer" alt="">
+    </div>`;
+  document.body.append(viewer);
+  const canvas = viewer.querySelector(".prd-canvas");
+  const photo = canvas.querySelector("img");
+  const percent = viewer.querySelector("output");
+  let scale = 1;
+  let fitting = true;
+  let drag;
+
+  function zoom(action, pointer) {
+    if (!viewer.open || !photo.naturalWidth) return;
+    const fit = Math.min(1, canvas.clientWidth / photo.naturalWidth, canvas.clientHeight / photo.naturalHeight);
+    const area = canvas.getBoundingClientRect();
+    const x = pointer?.clientX ?? area.left + canvas.clientWidth / 2;
+    const y = pointer?.clientY ?? area.top + canvas.clientHeight / 2;
+    const before = photo.getBoundingClientRect();
+    fitting = action === "fit";
+    scale = fitting ? fit : action === "actual" ? 1 : Math.max(fit, Math.min(4, scale * action));
+    photo.style.width = `${photo.naturalWidth * scale}px`;
+    const after = photo.getBoundingClientRect();
+    if (!fitting && before.width && before.height) {
+      canvas.scrollLeft += after.left + (x - before.left) * after.width / before.width - x;
+      canvas.scrollTop += after.top + (y - before.top) * after.height / before.height - y;
+    }
+    percent.textContent = Math.round(scale * 100) + "%";
+    canvas.classList.toggle("can-pan", scale > fit);
+  }
+
+  photo.onload = () => zoom("fit");
+  photo.onerror = () => { photo.alt = "图片加载失败，请关闭后重试"; };
+  new ResizeObserver(() => { if (fitting) zoom("fit"); }).observe(canvas);
+  viewer.querySelector(".prd-tools").addEventListener("click", (event) => {
+    const button = event.target.closest("button");
+    if (!button) return;
+    if (button.dataset.scale) zoom(button.dataset.scale);
+    else viewer.close();
+  });
+  viewer.addEventListener("close", () => {
+    drag = null;
+    photo.removeAttribute("src");
+    photo.style.width = "";
+    percent.textContent = "";
+    canvas.classList.remove("can-pan");
+  });
+  canvas.addEventListener("wheel", (event) => {
+    event.preventDefault();
+    zoom(event.deltaY < 0 ? 1.2 : 1 / 1.2, event);
+  }, { passive: false });
+  canvas.addEventListener("pointerdown", (event) => {
+    if (event.button !== 0 || !event.isPrimary || !canvas.classList.contains("can-pan")) return;
+    canvas.setPointerCapture(event.pointerId);
+    drag = { id: event.pointerId, x: event.clientX + canvas.scrollLeft, y: event.clientY + canvas.scrollTop };
+  });
+  canvas.addEventListener("pointermove", (event) => {
+    if (drag?.id !== event.pointerId) return;
+    canvas.scrollTo(drag.x - event.clientX, drag.y - event.clientY);
+  });
+  canvas.addEventListener("lostpointercapture", () => { drag = null; });
+
   for (const slot of slots) {
     const button = document.createElement("button");
     button.type = "button";
@@ -93,7 +166,19 @@
       image.alt = alt;
       image.loading = "lazy";
       const item = document.createElement("li");
-      item.append(image);
+      const trigger = document.createElement("button");
+      trigger.type = "button";
+      trigger.className = "prd-thumbnail";
+      trigger.setAttribute("aria-haspopup", "dialog");
+      trigger.setAttribute("aria-label", "放大查看：" + alt);
+      trigger.append(image, "放大查看");
+      trigger.addEventListener("click", () => {
+        fitting = true;
+        photo.alt = alt;
+        viewer.showModal();
+        photo.src = image.src;
+      });
+      item.append(trigger);
       return item;
     }));
     gallery.hidden = !references.length;

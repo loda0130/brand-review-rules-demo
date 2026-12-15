@@ -141,3 +141,51 @@ dialog.prd-dialog[open] {
 @media (pointer: coarse) {
   .prd-editor { font-size: 16px; }
 }
+
+.prd-thumbnail {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: zoom-in;
+  color: var(--color-primary);
+  font-size: var(--font-table);
+}
+.prd-thumbnail:hover { text-decoration: underline; }
+dialog.prd-viewer {
+  width: 96vw;
+  height: 94vh;
+  height: 94dvh;
+  max-height: none;
+  overflow: hidden;
+}
+.prd-viewer[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); }
+.prd-tools {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px;
+  border-bottom: 1px solid var(--color-line);
+}
+.prd-tools output { min-width: 5ch; text-align: center; font-variant-numeric: tabular-nums; }
+.prd-canvas {
+  display: flex;
+  min-width: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: none;
+  user-select: none;
+  background: var(--color-soft);
+}
+.prd-canvas img { flex: none; margin: auto; max-width: none; max-height: none; height: auto; }
+.prd-canvas.can-pan { cursor: grab; }
+.prd-canvas.can-pan:active { cursor: grabbing; }
+@media (max-width: 480px) {
+  .prd-tools { padding: 6px 2px; gap: 3px; }
+  .prd-tools .button { padding-inline: 6px; min-width: 32px; }
+}
